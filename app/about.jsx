@@ -10,8 +10,8 @@ const About = () => {
           style={styles.container}
         >
       <View style={styles.content}>
-        <Text style={styles.title}>About</Text>
-        <Text style={styles.text}>This is a blank About page.</Text>
+        <Text style={styles.title}>Fori</Text>
+        <Text style={styles.text}>This is a Fori App. Developed by Joseph M. Generale</Text>
       </View>
     </LinearGradient>
   );
