@@ -1,10 +1,10 @@
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebaseConfig";
 import { useState } from "react";
-import { Alert, Platform } from "react-native";
+import { Alert, Platform, Modal, View, Text, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 
-// Web modal styled to match mobile app
+// Web modal styled to match mobile app (your existing one)
 const WebConfirmModal = ({ visible, onConfirm, onCancel }) => {
   if (!visible) return null;
 
@@ -25,34 +25,33 @@ const WebConfirmModal = ({ visible, onConfirm, onCancel }) => {
     >
       <div
         style={{
-          background: "#000",              // dark card like mobile
+          background: "#000",
           padding: 30,
-          borderRadius: 8,                 // same as mobile links/buttons
+          borderRadius: 8,
           textAlign: "center",
           maxWidth: "350px",
           width: "90%",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.6)", // slightly stronger shadow like mobile
+          boxShadow: "0 4px 20px rgba(0,0,0,0.6)",
         }}
       >
         <p
           style={{
-            fontSize: 16,       // match mobile linkText
-            fontWeight: "600",  // match mobile linkText
-            color: "white",     // match mobile linkText
+            fontSize: 16,
+            fontWeight: "600",
+            color: "white",
             marginBottom: 20,
-            lineHeight: "24px", // vertical spacing similar to mobile
+            lineHeight: "24px",
           }}
         >
           Are you sure you want to sign out?
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          {/* Cancel button */}
           <button
             onClick={onCancel}
             style={{
               padding: "14px 20px",
-              backgroundColor: "rgba(0,0,0,0.4)", // semi-transparent like mobile
+              backgroundColor: "rgba(0,0,0,0.4)",
               color: "white",
               fontSize: 16,
               fontWeight: "600",
@@ -64,7 +63,6 @@ const WebConfirmModal = ({ visible, onConfirm, onCancel }) => {
             Cancel
           </button>
 
-          {/* Sign Out button */}
           <button
             onClick={onConfirm}
             style={{
@@ -75,7 +73,8 @@ const WebConfirmModal = ({ visible, onConfirm, onCancel }) => {
               borderRadius: 8,
               border: "none",
               cursor: "pointer",
-              background: "linear-gradient(180deg, #ba43df 0%, #ff6ec4 50%, #4facfe 100%)",
+              background:
+                "linear-gradient(180deg, #ba43df 0%, #ff6ec4 50%, #4facfe 100%)",
             }}
           >
             Sign Out
@@ -86,6 +85,72 @@ const WebConfirmModal = ({ visible, onConfirm, onCancel }) => {
   );
 };
 
+// New Mobile confirmation modal component
+const MobileConfirmModal = ({ visible, onConfirm, onCancel }) => {
+  return (
+    <Modal transparent visible={visible} animationType="fade" onRequestClose={onCancel}>
+      <View style={mobileStyles.backdrop}>
+        <View style={mobileStyles.modalContainer}>
+          <Text style={mobileStyles.title}>Are you sure you want to sign out?</Text>
+
+          <Pressable onPress={onCancel} style={[mobileStyles.button, mobileStyles.cancelButton]}>
+            <Text style={mobileStyles.buttonText}>Cancel</Text>
+          </Pressable>
+
+          <Pressable onPress={onConfirm} style={[mobileStyles.button, mobileStyles.signOutButton]}>
+            <Text style={[mobileStyles.buttonText, { fontWeight: "700" }]}>Sign Out</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const mobileStyles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalContainer: {
+    backgroundColor: "#000",
+    padding: 30,
+    borderRadius: 8,
+    width: "80%",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "white",
+    marginBottom: 20,
+    lineHeight: 24,
+    textAlign: "center",
+  },
+  button: {
+    width: "100%",
+    paddingVertical: 14,
+    borderRadius: 8,
+    marginTop: 12,
+    alignItems: "center",
+  },
+  cancelButton: {
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
+  },
+  signOutButton: {
+    backgroundColor: "#ba43df",
+  },
+  buttonText: {
+    color: "white",
+    fontSize: 16,
+  },
+});
+
 export function useSignOut() {
   const router = useRouter();
   const [modalVisible, setModalVisible] = useState(false);
@@ -94,8 +159,11 @@ export function useSignOut() {
     try {
       await signOut(auth);
 
-      if (Platform.OS === "web") setModalVisible(false);
-      else Alert.alert("Signed Out", "You have been signed out successfully.");
+      setModalVisible(false);
+
+      if (Platform.OS !== "web") {
+        Alert.alert("Signed Out", "You have been signed out successfully.");
+      }
 
       router.push("/authentication/auth");
     } catch (error) {
@@ -105,27 +173,17 @@ export function useSignOut() {
   };
 
   const handleSignOut = () => {
-    if (Platform.OS === "web") setModalVisible(true);
-    else
-      Alert.alert(
-        "Confirm Sign Out",
-        "Are you sure you want to sign out?",
-        [
-          { text: "Cancel", style: "cancel" },
-          { text: "Sign Out", style: "destructive", onPress: doSignOut },
-        ],
-        { cancelable: true }
-      );
+    setModalVisible(true);
   };
 
-  const WebModal =
-    Platform.OS === "web" ? (
-      <WebConfirmModal
-        visible={modalVisible}
-        onConfirm={doSignOut}
-        onCancel={() => setModalVisible(false)}
-      />
-    ) : null;
+  // Render web modal on web, mobile modal on native mobile
+  const WebModal = Platform.OS === "web" ? (
+    <WebConfirmModal visible={modalVisible} onConfirm={doSignOut} onCancel={() => setModalVisible(false)} />
+  ) : null;
 
-  return { handleSignOut, WebModal };
+  const MobileModal = Platform.OS !== "web" ? (
+    <MobileConfirmModal visible={modalVisible} onConfirm={doSignOut} onCancel={() => setModalVisible(false)} />
+  ) : null;
+
+  return { handleSignOut, WebModal, MobileModal };
 }

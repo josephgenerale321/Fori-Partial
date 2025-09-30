@@ -17,7 +17,7 @@ import { useSignOut } from "./hooks/useSignOut";
 export default function Home() {
   const [user, setUser] = useState(undefined);
   const router = useRouter();
-  const { handleSignOut, WebModal } = useSignOut(); // ✅ Destructure properly
+  const { handleSignOut, WebModal, MobileModal } = useSignOut(); // Destructure all
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -66,14 +66,14 @@ export default function Home() {
       end={{ x: 0, y: 1 }}
       style={styles.container}
     >
-      <Text style={styles.title}>F O R I  G O A L S  T R A C K E R</Text>
+      <Text style={styles.title}>F O R I </Text>
 
       <Pressable
         style={styles.link}
         onPress={() => requireAuth("/goals")}
         accessibilityRole="button"
       >
-        <Text style={styles.linkText}>View Your Goals</Text>
+        <Text style={styles.linkText}>View Your Links</Text>
       </Pressable>
 
       <Pressable
@@ -81,7 +81,7 @@ export default function Home() {
         onPress={() => requireAuth("/goals/create")}
         accessibilityRole="button"
       >
-        <Text style={styles.linkText}>Add a New Goal</Text>
+        <Text style={styles.linkText}>Add Links</Text>
       </Pressable>
 
       {!user && (
@@ -94,13 +94,19 @@ export default function Home() {
 
       {user && (
         <>
-          {/* Use handleSignOut correctly */}
-          <Pressable style={styles.link} onPress={handleSignOut} accessibilityRole="button">
+          <Pressable
+            style={styles.link}
+            onPress={handleSignOut}
+            accessibilityRole="button"
+          >
             <Text style={styles.linkText}>Sign Out</Text>
           </Pressable>
 
           {/* Render web modal */}
           {WebModal}
+
+          {/* Render mobile modal */}
+          {MobileModal}
         </>
       )}
     </LinearGradient>

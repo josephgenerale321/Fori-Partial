@@ -6,9 +6,9 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 
 const UpdateGoals = () => {
-  const { id, name: initialName = "", progress: initialProgress = 0 } = useLocalSearchParams();
+  const { id, name: initialName = "", url: initialUrl = "" } = useLocalSearchParams();
   const [name, setName] = useState(initialName);
-  const [progress, setProgress] = useState(String(initialProgress));
+  const [url, setUrl] = useState(initialUrl);
   const { updateGoal } = useGoals();
   const router = useRouter();
 
@@ -21,19 +21,16 @@ const UpdateGoals = () => {
         style={styles.container}
       >
         <SafeAreaView style={styles.safe}>
-          <Text style={styles.title}>Update Goal</Text>
-          <Text style={styles.warning}>Please click Edit in your inserted goals.</Text>
+          <Text style={styles.title}>Update Link</Text>
+          <Text style={styles.warning}>Please click Edit in your inserted links.</Text>
         </SafeAreaView>
       </LinearGradient>
     );
   }
 
   const handleUpdate = async () => {
-    if (!name.trim() || isNaN(progress)) return;
-    await updateGoal(id, {
-      name,
-      progress: Number(progress),
-    });
+    if (!name.trim() || !url.trim()) return;
+    await updateGoal(id, { name, url });
     router.replace("/goals");
   };
 
@@ -45,11 +42,11 @@ const UpdateGoals = () => {
       style={styles.container}
     >
       <SafeAreaView style={styles.safe}>
-        <Text style={styles.title}>Update Goal</Text>
+        <Text style={styles.title}>Update Link</Text>
 
         <TextInput
           style={styles.input}
-          placeholder="Goal Name"
+          placeholder="Title"
           placeholderTextColor="#aaa"
           value={name}
           onChangeText={setName}
@@ -57,15 +54,15 @@ const UpdateGoals = () => {
 
         <TextInput
           style={styles.input}
-          placeholder="Progress"
+          placeholder="URL"
           placeholderTextColor="#aaa"
-          value={progress}
-          onChangeText={setProgress}
-          keyboardType="numeric"
+          value={url}
+          onChangeText={setUrl}
+          autoCapitalize="none"
         />
 
         <Pressable onPress={handleUpdate} style={styles.button}>
-          <Text style={styles.buttonText}>Update Goal</Text>
+          <Text style={styles.buttonText}>Save Changes</Text>
         </Pressable>
       </SafeAreaView>
     </LinearGradient>
@@ -75,15 +72,8 @@ const UpdateGoals = () => {
 export default UpdateGoals;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safe: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
+  container: { flex: 1 },
+  safe: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
   title: {
     fontSize: 28,
     fontWeight: "bold",
@@ -109,17 +99,6 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     alignItems: "center",
   },
-  buttonText: {
-    color: "white",
-    fontWeight: "600",
-    fontSize: 16,
-  },
-  warning: {
-  color: "red",             // text white
-  fontSize: 16,
-  textAlign: "center",
-  marginTop: 20,
-  padding: 12,
-  borderRadius: 8,
-},
+  buttonText: { color: "white", fontWeight: "600", fontSize: 16 },
+  warning: { color: "red", fontSize: 16, textAlign: "center", marginTop: 20, padding: 12, borderRadius: 8 },
 });

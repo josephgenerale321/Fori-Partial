@@ -1,24 +1,67 @@
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, Pressable, Keyboard } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  Pressable,
+  Keyboard,
+  Alert,
+  Platform,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useGoals } from "../../hooks/useGoals";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 
 const Create = () => {
-  const [goal, setGoal] = useState("");
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
   const { createGoal, fetchGoals } = useGoals();
   const router = useRouter();
 
+  // ✅ URL validation function
+  const isValidUrl = (value) => {
+    const pattern = /^(https?:\/\/)[\w.-]+\.[a-z]{2,}(\/.*)?$/i;
+    return pattern.test(value);
+  };
+
+  // ✅ Blocked keywords (basic porn filter)
+  const blockedWords = ["porn", "xxx", "redtube", "xvideos", "onlyfans", "xnxx", "spankbang", "brazzers", "beeg", "youporn", "tnaflix", "tube8", "hclips", "porntube", "xhamster", "motherless",
+    "hentaihaven", "rule34", "fap", "xvideos"];
+
+  const containsBlockedWord = (value) =>
+    blockedWords.some((word) => value.toLowerCase().includes(word));
+
+  const showAlert = (message) => {
+    if (Platform.OS === "web") {
+      window.alert(message); // ✅ works in web
+    } else {
+      Alert.alert("Invalid URL", message); // ✅ works in Android/iOS
+    }
+  };
+
   const handleSubmit = async () => {
-    if (!goal.trim()) return;
+    if (!title.trim() || !url.trim()) return;
+
+    if (!isValidUrl(url.trim())) {
+      showAlert("Please use a valid link (e.g. https://example.com)");
+      return;
+    }
+
+    if (containsBlockedWord(url.trim())) {
+      showAlert("This website is not allowed.");
+      return;
+    }
+
     await createGoal({
-      name: goal,
-      progress: 0,
+      name: title,
+      url: url,
     });
-    setGoal("");
+
+    setTitle("");
+    setUrl("");
     Keyboard.dismiss();
-    await fetchGoals(); // Instantly update goals list
+    await fetchGoals();
     router.push("/goals");
   };
 
@@ -30,18 +73,27 @@ const Create = () => {
       style={styles.container}
     >
       <SafeAreaView style={styles.safe}>
-        <Text style={styles.title}>Create a New Goal</Text>
+        <Text style={styles.title}>Add a New Link</Text>
 
         <TextInput
           style={styles.input}
-          placeholder="What do you want to do?"
+          placeholder="Title (e.g. Instagram)"
           placeholderTextColor="#aaa"
-          value={goal}
-          onChangeText={setGoal}
+          value={title}
+          onChangeText={setTitle}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="URL (https://...)"
+          placeholderTextColor="#aaa"
+          value={url}
+          onChangeText={setUrl}
+          autoCapitalize="none"
         />
 
         <Pressable onPress={handleSubmit} style={styles.button}>
-          <Text style={styles.buttonText}>Add New Goal</Text>
+          <Text style={styles.buttonText}>Save Link</Text>
         </Pressable>
       </SafeAreaView>
     </LinearGradient>
@@ -51,9 +103,7 @@ const Create = () => {
 export default Create;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   safe: {
     flex: 1,
     alignItems: "center",

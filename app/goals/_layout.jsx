@@ -38,7 +38,7 @@ export default function GoalsLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: "Your Goals",
+            title: "Your Saved Links",
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="home" size={size} color={color} />
             ),
@@ -49,23 +49,25 @@ export default function GoalsLayout() {
         <Tabs.Screen
           name="create"
           options={{
-            title: "Create Goal",
+            title: "Create Links",
             tabBarIcon: ({ color, size }) => (
               <Ionicons name="add-circle" size={size} color={color} />
             ),
           }}
         />
 
-        {/* ✅ Update Goal */}
-        <Tabs.Screen
-          name="updategoals"
-          options={{
-            title: "Update Goal",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="create" size={size} color={color} />
-            ),
-          }}
-        />
+        {/* ✅ Update Goal (hidden from navbar) */}
+<Tabs.Screen
+  name="updategoals"
+  options={{
+    href: null, // 🚀 hides from tab bar
+    title: "Update Links",
+    tabBarIcon: ({ color, size }) => (
+      <Ionicons name="create" size={size} color={color} />
+    ),
+  }}
+/>
+
       </Tabs>
     </GoalsProvider>
   );
